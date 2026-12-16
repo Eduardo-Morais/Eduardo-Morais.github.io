@@ -1,26 +1,37 @@
 ---
 import { SITE_TITLE } from '../consts';
+import { getLocalizedPath, ui, type Locale } from '../i18n/ui';
+import LanguageToggle from './LanguageToggle.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
+interface Props {
+  locale: Locale;
+  alternateHref: string;
+}
+
+const { locale, alternateHref } = Astro.props;
+const dict = ui[locale];
 const pathname = Astro.url.pathname;
 
+const homeHref = getLocalizedPath(locale, 'home');
 const navItems = [
-  { href: '/blog', label: 'Blog' },
-  { href: '/tags', label: 'Tags' },
-  { href: '/sobre', label: 'Sobre' },
-  { href: '/rss.xml', label: 'RSS' },
+  { href: getLocalizedPath(locale, 'blog'), label: dict.nav.blog },
+  { href: getLocalizedPath(locale, 'tags'), label: dict.nav.tags },
+  { href: getLocalizedPath(locale, 'about'), label: dict.nav.about },
+  { href: getLocalizedPath(locale, 'rss'), label: dict.nav.rss },
 ];
 
 function isActive(href: string): boolean {
-  if (href === '/rss.xml') return pathname === '/rss.xml';
-  return pathname === href || pathname.startsWith(`${href}/`);
+  if (href.endsWith('.xml')) return pathname === href;
+  const cleanHref = href.endsWith('/') ? href.slice(0, -1) : href;
+  return pathname === href || pathname === cleanHref || pathname.startsWith(`${cleanHref}/`);
 }
 ---
 
 <header class="site-header">
   <div class="container header-inner">
-    <a href="/" class="site-brand">{SITE_TITLE}</a>
-    <nav class="site-nav" aria-label="Navegação principal">
+    <a href={homeHref} class="site-brand">{SITE_TITLE}</a>
+    <nav class="site-nav" aria-label={dict.nav.label}>
       {
         navItems.map((item) => (
           <a
@@ -31,7 +42,10 @@ function isActive(href: string): boolean {
           </a>
         ))
       }
-      <ThemeToggle />
+      <div class="header-controls">
+        <LanguageToggle locale={locale} alternateHref={alternateHref} />
+        <ThemeToggle locale={locale} />
+      </div>
     </nav>
   </div>
 </header>

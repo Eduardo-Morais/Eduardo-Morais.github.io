@@ -1,33 +1,37 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from '../components/PostList.astro';
-import { AUTHOR_NAME, SITE_DESCRIPTION } from '../consts';
+import { AUTHOR_NAME } from '../consts';
+import { getLocalizedPath, ui } from '../i18n/ui';
 import { getPublishedPosts } from '../lib/posts';
 
-const allPosts = await getPublishedPosts();
+const locale = 'en';
+const dict = ui[locale];
+const allPosts = await getPublishedPosts(locale);
 const recentPosts = allPosts.slice(0, 10);
 ---
 
-<BaseLayout description={SITE_DESCRIPTION}>
+<BaseLayout
+  locale={locale}
+  description={dict.siteDescription}
+  alternateHref="/pt-br/"
+>
   <section>
-    <h1 class="page-title">Olá, eu sou {AUTHOR_NAME}</h1>
-    <p class="page-lead">
-      Bem-vindo ao meu espaço na web. Aqui eu documento o que construo,
-      experimentos técnicos, infraestrutura e anotações de estudo.
-    </p>
+    <h1 class="page-title">{dict.home.greeting} {AUTHOR_NAME}</h1>
+    <p class="page-lead">{dict.home.lead}</p>
   </section>
 
   <section>
     <div class="section-header">
-      <h2 class="section-title">Posts recentes</h2>
+      <h2 class="section-title">{dict.home.recentPosts}</h2>
       {
         allPosts.length > 0 && (
-          <a href="/blog" class="section-more">
-            Ver todos ({allPosts.length}) &rarr;
+          <a href={getLocalizedPath(locale, 'blog')} class="section-more">
+            {dict.home.viewAll(allPosts.length)} &rarr;
           </a>
         )
       }
     </div>
-    <PostList posts={recentPosts} />
+    <PostList posts={recentPosts} locale={locale} />
   </section>
 </BaseLayout>

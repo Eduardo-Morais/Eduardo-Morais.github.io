@@ -1,38 +1,45 @@
 ---
+import { getLocalizedPath, ui, type Locale } from '../i18n/ui';
 import {
   formatDate,
   formatISODate,
+  getPostUrl,
   slugifyTag,
   type BlogPost,
 } from '../lib/posts';
 
 interface Props {
   posts: BlogPost[];
+  locale?: Locale;
 }
 
-const { posts } = Astro.props;
+const { posts, locale = 'en' } = Astro.props;
+const dict = ui[locale];
+const tagsBase = getLocalizedPath(locale, 'tags');
 ---
 
 {
   posts.length === 0 ? (
-    <p class="page-lead">Nenhum post publicado ainda.</p>
+    <p class="page-lead">{dict.blog.empty}</p>
   ) : (
     <ul class="post-list">
       {posts.map((post) => (
         <li class="post-item">
           <time class="post-date" datetime={formatISODate(post.data.pubDate)}>
-            {formatDate(post.data.pubDate)}
+            {formatDate(post.data.pubDate, locale)}
           </time>
           <div class="post-item-body">
-            <a href={`/blog/${post.id}/`} class="post-item-title">
+            <a href={getPostUrl(post)} class="post-item-title">
               {post.data.title}
             </a>
-            {post.data.draft && <span class="draft-badge">rascunho</span>}
+            {post.data.draft && (
+              <span class="draft-badge">{dict.post.draft}</span>
+            )}
             <p class="post-item-desc">{post.data.description}</p>
             {post.data.tags.length > 0 && (
               <div class="tag-row">
                 {post.data.tags.map((tag) => (
-                  <a href={`/tags/${slugifyTag(tag)}/`} class="tag-pill">
+                  <a href={`${tagsBase}${slugifyTag(tag)}/`} class="tag-pill">
                     #{tag}
                   </a>
                 ))}

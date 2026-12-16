@@ -1,52 +1,96 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import { getLocalizedPath, ui, type Locale } from '../i18n/ui';
 import {
   estimateReadingTime,
   formatDate,
   formatISODate,
+  getPostSlug,
   slugifyTag,
   type BlogPost,
 } from '../lib/posts';
 
 interface Props {
   post: BlogPost;
+  locale?: Locale;
+  alternateHref?: string;
+  hasOriginalPtBr?: boolean;
 }
 
-const { post } = Astro.props;
-const { title, description, pubDate, updatedDate, tags, draft } = post.data;
+const {
+  post,
+  locale = 'en',
+  alternateHref,
+  hasOriginalPtBr = false,
+} = Astro.props;
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  tags,
+  draft,
+  autoTranslated,
+} = post.data;
+
+const dict = ui[locale];
 const readingMinutes = estimateReadingTime(post.body);
+const blogHref = getLocalizedPath(locale, 'blog');
+const tagsBase = getLocalizedPath(locale, 'tags');
+const originalPtBrUrl = `/pt-br/blog/${getPostSlug(post)}/`;
 ---
 
-<BaseLayout title={title} description={description} ogType="article">
+<BaseLayout
+  locale={locale}
+  title={title}
+  description={description}
+  ogType="article"
+  alternateHref={alternateHref}
+>
   <article>
     <header class="article-header">
       <h1 class="article-title">
         {title}
-        {draft && <span class="draft-badge">rascunho</span>}
+        {draft && <span class="draft-badge">{dict.post.draft}</span>}
       </h1>
       <div class="article-meta">
-        <time datetime={formatISODate(pubDate)}>{formatDate(pubDate)}</time>
+        <time datetime={formatISODate(pubDate)}>
+          {formatDate(pubDate, locale)}
+        </time>
         {
           updatedDate && (
             <span>
-              · Atualizado em{' '}
+              · {dict.post.updatedOn}{' '}
               <time datetime={formatISODate(updatedDate)}>
-                {formatDate(updatedDate)}
+                {formatDate(updatedDate, locale)}
               </time>
             </span>
           )
         }
-        <span>· {readingMinutes} min de leitura</span>
+        <span>· {dict.post.readingTime(readingMinutes)}</span>
       </div>
       {
         tags.length > 0 && (
           <div class="tag-row">
             {tags.map((tag) => (
-              <a href={`/tags/${slugifyTag(tag)}/`} class="tag-pill">
+              <a href={`${tagsBase}${slugifyTag(tag)}/`} class="tag-pill">
                 #{tag}
               </a>
             ))}
           </div>
+        )
+      }
+      {
+        locale === 'en' && autoTranslated && (
+          <p class="translation-notice">
+            {dict.post.autoTranslatedPrefix}
+            {hasOriginalPtBr && (
+              <>
+                {' '}
+                <a href={originalPtBrUrl}>{dict.post.readOriginalLabel}</a>.
+              </>
+            )}
+          </p>
         )
       }
     </header>
@@ -56,7 +100,7 @@ const readingMinutes = estimateReadingTime(post.body);
     </div>
 
     <footer class="article-footer">
-      <a href="/blog">&larr; Voltar para todos os posts</a>
+      <a href={blogHref}>&larr; {dict.post.backToPosts}</a>
     </footer>
   </article>
 </BaseLayout>

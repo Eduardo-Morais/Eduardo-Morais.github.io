@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { ui } from '../../../i18n/ui';
+import { getAllTags, getPublishedPosts } from '../../../lib/posts';
+
+const locale = 'pt-br';
+const dict = ui[locale];
+const posts = await getPublishedPosts(locale);
+const tags = getAllTags(posts);
+---
+
+<BaseLayout
+  locale={locale}
+  title={dict.tags.title}
+  description={dict.tags.description}
+  alternateHref="/tags/"
+>
+  <h1 class="page-title">{dict.tags.title}</h1>
+  <p class="page-lead">{dict.tags.lead}</p>
+
+  {
+    tags.length === 0 ? (
+      <p class="page-lead">{dict.tags.empty}</p>
+    ) : (
+      <ul class="tags-grid">
+        {tags.map((tag) => (
+          <li>
+            <a href={`/pt-br/tags/${tag.slug}/`} class="tag-card">
+              <span>#{tag.label}</span>
+              <span class="tag-count">({tag.count})</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</BaseLayout>

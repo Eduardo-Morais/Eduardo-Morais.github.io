@@ -1,0 +1,49 @@
+---
+import { ui, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  alternateHref: string;
+}
+
+const { locale, alternateHref } = Astro.props;
+const dict = ui[locale];
+---
+
+<div class="lang-toggle" role="group" aria-label={dict.langSwitcher.ariaLabel}>
+  {
+    locale === 'en' ? (
+      <>
+        <span class="lang-option active" aria-current="page">
+          EN
+        </span>
+        <span class="lang-sep" aria-hidden="true">
+          /
+        </span>
+        <a
+          href={alternateHref}
+          class="lang-option"
+          title={dict.langSwitcher.switchToPt}
+        >
+          PT
+        </a>
+      </>
+    ) : (
+      <>
+        <a
+          href={alternateHref}
+          class="lang-option"
+          title={dict.langSwitcher.switchToEn}
+        >
+          EN
+        </a>
+        <span class="lang-sep" aria-hidden="true">
+          /
+        </span>
+        <span class="lang-option active" aria-current="page">
+          PT
+        </span>
+      </>
+    )
+  }
+</div>

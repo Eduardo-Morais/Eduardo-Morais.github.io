@@ -8,7 +8,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "new-post": "node scripts/new-post.mjs"
+    "new-post": "node scripts/new-post.mjs",
+    "translate": "node scripts/translate-posts.mjs",
+    "build:ci": "node scripts/translate-posts.mjs && astro build"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",

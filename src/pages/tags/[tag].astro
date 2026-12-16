@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostList from '../../components/PostList.astro';
+import { ui } from '../../i18n/ui';
 import {
   getAllTags,
   getPublishedPosts,
@@ -9,16 +10,21 @@ import {
 } from '../../lib/posts';
 
 export async function getStaticPaths() {
-  const posts = await getPublishedPosts();
-  const tags = getAllTags(posts);
+  const enPosts = await getPublishedPosts('en');
+  const enTags = getAllTags(enPosts);
+  const ptPosts = await getPublishedPosts('pt-br');
+  const ptTagSlugs = new Set(getAllTags(ptPosts).map((t) => t.slug));
 
-  return tags.map((tag) => ({
+  return enTags.map((tag) => ({
     params: { tag: tag.slug },
     props: {
       label: tag.label,
-      posts: posts.filter((post) =>
+      posts: enPosts.filter((post) =>
         post.data.tags.some((t) => slugifyTag(t) === tag.slug),
       ),
+      alternateHref: ptTagSlugs.has(tag.slug)
+        ? `/pt-br/tags/${tag.slug}/`
+        : '/pt-br/tags/',
     },
   }));
 }
@@ -26,24 +32,26 @@ export async function getStaticPaths() {
 interface Props {
   label: string;
   posts: BlogPost[];
+  alternateHref: string;
 }
 
-const { label, posts } = Astro.props;
+const locale = 'en';
+const dict = ui[locale];
+const { label, posts, alternateHref } = Astro.props;
 ---
 
 <BaseLayout
+  locale={locale}
   title={`#${label}`}
-  description={`Posts marcados com a tag ${label}.`}
+  description={dict.tags.tagDescription(label)}
+  alternateHref={alternateHref}
 >
   <h1 class="page-title">#{label}</h1>
-  <p class="page-lead">
-    {posts.length}{' '}
-    {posts.length === 1 ? 'post encontrado' : 'posts encontrados'}.
-  </p>
+  <p class="page-lead">{dict.tags.foundCount(posts.length)}</p>
 
-  <PostList posts={posts} />
+  <PostList posts={posts} locale={locale} />
 
   <footer class="article-footer">
-    <a href="/tags">&larr; Ver todas as tags</a>
+    <a href="/tags/">&larr; {dict.tags.backToTags}</a>
   </footer>
 </BaseLayout>

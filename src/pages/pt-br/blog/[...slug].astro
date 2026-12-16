@@ -1,0 +1,38 @@
+---
+import { render } from 'astro:content';
+import BlogPostLayout from '../../../layouts/BlogPostLayout.astro';
+import {
+  getPostSlug,
+  getPublishedPosts,
+  type BlogPost,
+} from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const ptPosts = await getPublishedPosts('pt-br');
+  const enPosts = await getPublishedPosts('en');
+  const enSlugs = new Set(enPosts.map((p) => getPostSlug(p)));
+
+  return ptPosts.map((post) => {
+    const slug = getPostSlug(post);
+    return {
+      params: { slug },
+      props: {
+        post,
+        alternateHref: enSlugs.has(slug) ? `/blog/${slug}/` : '/blog/',
+      },
+    };
+  });
+}
+
+interface Props {
+  post: BlogPost;
+  alternateHref: string;
+}
+
+const { post, alternateHref } = Astro.props;
+const { Content } = await render(post);
+---
+
+<BlogPostLayout post={post} locale="pt-br" alternateHref={alternateHref}>
+  <Content />
+</BlogPostLayout>

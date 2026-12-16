@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostList from '../../../components/PostList.astro';
+import { ui } from '../../../i18n/ui';
+import { getPublishedPosts, type BlogPost } from '../../../lib/posts';
+
+const locale = 'pt-br';
+const dict = ui[locale];
+const posts = await getPublishedPosts(locale);
+
+const postsByYear = new Map<number, BlogPost[]>();
+for (const post of posts) {
+  const year = post.data.pubDate.getUTCFullYear();
+  const group = postsByYear.get(year) ?? [];
+  group.push(post);
+  postsByYear.set(year, group);
+}
+
+const years = Array.from(postsByYear.keys()).sort((a, b) => b - a);
+---
+
+<BaseLayout
+  locale={locale}
+  title={dict.blog.title}
+  description={dict.blog.description}
+  alternateHref="/blog/"
+>
+  <h1 class="page-title">{dict.blog.title}</h1>
+  <p class="page-lead">{dict.blog.postCount(posts.length)}</p>
+
+  {
+    years.length === 0 ? (
+      <p class="page-lead">{dict.blog.empty}</p>
+    ) : (
+      years.map((year) => (
+        <section class="year-group">
+          <h2 class="year-heading">{year}</h2>
+          <PostList posts={postsByYear.get(year) ?? []} locale={locale} />
+        </section>
+      ))
+    )
+  }
+</BaseLayout>

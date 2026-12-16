@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { AUTHOR_NAME, GITHUB_URL } from '../consts';
+import { ui } from '../i18n/ui';
+
+const locale = 'en';
+const dict = ui[locale];
+---
+
+<BaseLayout
+  locale={locale}
+  title={dict.about.title}
+  description={dict.about.description}
+  alternateHref="/pt-br/sobre/"
+>
+  <article class="prose">
+    <h1 class="page-title">{dict.about.heading}</h1>
+    <p class="page-lead">{dict.about.lead}</p>
+
+    <p>
+      Hi! I am <strong>{AUTHOR_NAME}</strong>. This blog started as a public
+      notebook where I document projects I build, problems I solve day to day,
+      and notes on tools and concepts I am studying.
+    </p>
+
+    <h2>What you will find here</h2>
+    <ul>
+      <li>Practical notes on software development, Linux, and infrastructure.</li>
+      <li>Behind-the-scenes looks at personal projects and technical decisions.</li>
+      <li>Quick guides and references for future me.</li>
+    </ul>
+
+    <h2>Links</h2>
+    <ul>
+      <li>
+        GitHub:{' '}
+        <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+          github.com/Eduardo-Morais
+        </a>
+      </li>
+      <li>
+        RSS Feed (EN): <a href="/rss.xml">/rss.xml</a>
+      </li>
+      <li>
+        RSS Feed (PT-BR): <a href="/pt-br/rss.xml">/pt-br/rss.xml</a>
+      </li>
+    </ul>
+  </article>
+</BaseLayout>

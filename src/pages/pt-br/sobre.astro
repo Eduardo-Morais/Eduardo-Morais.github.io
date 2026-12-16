@@ -1,17 +1,21 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { AUTHOR_NAME, GITHUB_URL } from '../consts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { AUTHOR_NAME, GITHUB_URL } from '../../consts';
+import { ui } from '../../i18n/ui';
+
+const locale = 'pt-br';
+const dict = ui[locale];
 ---
 
 <BaseLayout
-  title="Sobre"
-  description={`Sobre ${AUTHOR_NAME} e este blog técnico.`}
+  locale={locale}
+  title={dict.about.title}
+  description={dict.about.description}
+  alternateHref="/about/"
 >
   <article class="prose">
-    <h1 class="page-title">Sobre mim</h1>
-    <p class="page-lead">
-      Um pouco sobre quem escreve por aqui e o propósito deste espaço.
-    </p>
+    <h1 class="page-title">{dict.about.heading}</h1>
+    <p class="page-lead">{dict.about.lead}</p>
 
     <p>
       Olá! Eu sou <strong>{AUTHOR_NAME}</strong>. Este blog nasceu como um
@@ -36,7 +40,10 @@ import { AUTHOR_NAME, GITHUB_URL } from '../consts';
         </a>
       </li>
       <li>
-        Feed RSS: <a href="/rss.xml">/rss.xml</a>
+        Feed RSS (PT-BR): <a href="/pt-br/rss.xml">/pt-br/rss.xml</a>
+      </li>
+      <li>
+        Feed RSS (EN): <a href="/rss.xml">/rss.xml</a>
       </li>
     </ul>
   </article>

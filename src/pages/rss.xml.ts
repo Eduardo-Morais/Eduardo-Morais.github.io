@@ -1,21 +1,23 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
-import { getPublishedPosts } from '../lib/posts';
+import { SITE_TITLE } from '../consts';
+import { localeMeta, ui } from '../i18n/ui';
+import { getPostUrl, getPublishedPosts } from '../lib/posts';
 
 export async function GET(context: APIContext) {
-  const posts = await getPublishedPosts();
+  const locale = 'en';
+  const posts = await getPublishedPosts(locale);
 
   return rss({
     title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
+    description: ui[locale].siteDescription,
     site: context.site!,
     items: posts.map((post) => ({
       title: post.data.title,
       pubDate: post.data.pubDate,
       description: post.data.description,
-      link: `/blog/${post.id}/`,
+      link: getPostUrl(post),
     })),
-    customData: '<language>pt-br</language>',
+    customData: `<language>${localeMeta[locale].rssLanguage}</language>`,
   });
 }

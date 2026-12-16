@@ -1,9 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostList from '../../components/PostList.astro';
+import { ui } from '../../i18n/ui';
 import { getPublishedPosts, type BlogPost } from '../../lib/posts';
 
-const posts = await getPublishedPosts();
+const locale = 'en';
+const dict = ui[locale];
+const posts = await getPublishedPosts(locale);
 
 const postsByYear = new Map<number, BlogPost[]>();
 for (const post of posts) {
@@ -17,23 +20,22 @@ const years = Array.from(postsByYear.keys()).sort((a, b) => b - a);
 ---
 
 <BaseLayout
-  title="Blog"
-  description="Arquivo completo de artigos e anotações técnicas."
+  locale={locale}
+  title={dict.blog.title}
+  description={dict.blog.description}
+  alternateHref="/pt-br/blog/"
 >
-  <h1 class="page-title">Blog</h1>
-  <p class="page-lead">
-    {posts.length}{' '}
-    {posts.length === 1 ? 'post publicado' : 'posts publicados'}.
-  </p>
+  <h1 class="page-title">{dict.blog.title}</h1>
+  <p class="page-lead">{dict.blog.postCount(posts.length)}</p>
 
   {
     years.length === 0 ? (
-      <p class="page-lead">Nenhum post publicado ainda.</p>
+      <p class="page-lead">{dict.blog.empty}</p>
     ) : (
       years.map((year) => (
         <section class="year-group">
           <h2 class="year-heading">{year}</h2>
-          <PostList posts={postsByYear.get(year) ?? []} />
+          <PostList posts={postsByYear.get(year) ?? []} locale={locale} />
         </section>
       ))
     )

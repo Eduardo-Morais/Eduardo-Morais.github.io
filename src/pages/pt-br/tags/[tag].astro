@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostList from '../../../components/PostList.astro';
+import { ui } from '../../../i18n/ui';
+import {
+  getAllTags,
+  getPublishedPosts,
+  slugifyTag,
+  type BlogPost,
+} from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const ptPosts = await getPublishedPosts('pt-br');
+  const ptTags = getAllTags(ptPosts);
+  const enPosts = await getPublishedPosts('en');
+  const enTagSlugs = new Set(getAllTags(enPosts).map((t) => t.slug));
+
+  return ptTags.map((tag) => ({
+    params: { tag: tag.slug },
+    props: {
+      label: tag.label,
+      posts: ptPosts.filter((post) =>
+        post.data.tags.some((t) => slugifyTag(t) === tag.slug),
+      ),
+      alternateHref: enTagSlugs.has(tag.slug)
+        ? `/tags/${tag.slug}/`
+        : '/tags/',
+    },
+  }));
+}
+
+interface Props {
+  label: string;
+  posts: BlogPost[];
+  alternateHref: string;
+}
+
+const locale = 'pt-br';
+const dict = ui[locale];
+const { label, posts, alternateHref } = Astro.props;
+---
+
+<BaseLayout
+  locale={locale}
+  title={`#${label}`}
+  description={dict.tags.tagDescription(label)}
+  alternateHref={alternateHref}
+>
+  <h1 class="page-title">#{label}</h1>
+  <p class="page-lead">{dict.tags.foundCount(posts.length)}</p>
+
+  <PostList posts={posts} locale={locale} />
+
+  <footer class="article-footer">
+    <a href="/pt-br/tags/">&larr; {dict.tags.backToTags}</a>
+  </footer>
+</BaseLayout>

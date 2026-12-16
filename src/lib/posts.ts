@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { localeMeta, type Locale } from '../i18n/ui';
 
 export type BlogPost = CollectionEntry<'blog'>;
 
@@ -8,22 +9,36 @@ export interface TagInfo {
   count: number;
 }
 
-const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+export function getPostLocale(post: BlogPost): Locale {
+  if (post.id.startsWith('pt-br/')) return 'pt-br';
+  return 'en';
+}
 
-export async function getPublishedPosts(): Promise<BlogPost[]> {
+export function getPostSlug(post: BlogPost): string {
+  return post.id.replace(/^(en|pt-br)\//, '');
+}
+
+export function getPostUrl(post: BlogPost): string {
+  const locale = getPostLocale(post);
+  const slug = getPostSlug(post);
+  return locale === 'pt-br' ? `/pt-br/blog/${slug}/` : `/blog/${slug}/`;
+}
+
+export async function getPublishedPosts(locale?: Locale): Promise<BlogPost[]> {
   const posts = await getCollection('blog');
   return posts
+    .filter((post) => (locale ? getPostLocale(post) === locale : true))
     .filter((post) => (import.meta.env.PROD ? !post.data.draft : true))
     .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
-export function formatDate(date: Date): string {
-  return dateFormatter.format(date);
+export function formatDate(date: Date, locale: Locale = 'en'): string {
+  return new Intl.DateTimeFormat(localeMeta[locale].intlLocale, {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
 }
 
 export function formatISODate(date: Date): string {
@@ -63,6 +78,6 @@ export function getAllTags(posts: BlogPost[]): TagInfo[] {
 
   return Array.from(map.values()).sort((a, b) => {
     if (b.count !== a.count) return b.count - a.count;
-    return a.label.localeCompare(b.label, 'pt-BR');
+    return a.label.localeCompare(b.label, 'en');
   });
 }

@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { AUTHOR_NAME } from '../../consts';
+import { getLocalizedPath, ui } from '../../i18n/ui';
+import { getPublishedPosts } from '../../lib/posts';
+
+const locale = 'pt-br';
+const dict = ui[locale];
+const allPosts = await getPublishedPosts(locale);
+const recentPosts = allPosts.slice(0, 10);
+---
+
+<BaseLayout
+  locale={locale}
+  description={dict.siteDescription}
+  alternateHref="/"
+>
+  <section>
+    <h1 class="page-title">{dict.home.greeting} {AUTHOR_NAME}</h1>
+    <p class="page-lead">{dict.home.lead}</p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <h2 class="section-title">{dict.home.recentPosts}</h2>
+      {
+        allPosts.length > 0 && (
+          <a href={getLocalizedPath(locale, 'blog')} class="section-more">
+            {dict.home.viewAll(allPosts.length)} &rarr;
+          </a>
+        )
+      }
+    </div>
+    <PostList posts={recentPosts} locale={locale} />
+  </section>
+</BaseLayout>

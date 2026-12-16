@@ -2,10 +2,12 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const title = process.argv.slice(2).join(' ').trim();
+const rawArgs = process.argv.slice(2);
+const isEnglish = rawArgs.includes('--en');
+const title = rawArgs.filter((arg) => arg !== '--en').join(' ').trim();
 
 if (!title) {
-  console.error('Uso: npm run new-post -- "Título do Post"');
+  console.error('Uso: npm run new-post -- [--en] "Título do Post"');
   process.exit(1);
 }
 
@@ -21,8 +23,9 @@ if (!slug) {
   process.exit(1);
 }
 
+const localeDir = isEnglish ? 'en' : 'pt-br';
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const blogDir = join(__dirname, '..', 'src', 'content', 'blog');
+const blogDir = join(__dirname, '..', 'src', 'content', 'blog', localeDir);
 const targetPath = join(blogDir, `${slug}.md`);
 
 if (existsSync(targetPath)) {
@@ -35,16 +38,23 @@ mkdirSync(blogDir, { recursive: true });
 const today = new Date().toISOString().slice(0, 10);
 const escapedTitle = title.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 
+const descriptionPlaceholder = isEnglish
+  ? 'Write a short summary of the post here.'
+  : 'Escreva aqui um resumo curto do post.';
+const bodyPlaceholder = isEnglish
+  ? 'Write your Markdown content here.'
+  : 'Escreva seu conteúdo em Markdown aqui.';
+
 const content = `---
 title: "${escapedTitle}"
-description: "Escreva aqui um resumo curto do post."
+description: "${descriptionPlaceholder}"
 pubDate: ${today}
 tags: []
 draft: false
 ---
 
-Escreva seu conteúdo em Markdown aqui.
+${bodyPlaceholder}
 `;
 
 writeFileSync(targetPath, content, 'utf8');
-console.log(`Post criado: src/content/blog/${slug}.md`);
+console.log(`Post criado: src/content/blog/${localeDir}/${slug}.md`);

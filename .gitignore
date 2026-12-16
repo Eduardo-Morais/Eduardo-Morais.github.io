@@ -1,8 +1,9 @@
 # Build output
 dist/
 
-# Generated types
+# Generated types & caches
 .astro/
+.translation-cache/
 
 # Dependencies
 node_modules/

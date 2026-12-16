@@ -1,7 +1,14 @@
 ---
 import { AUTHOR_NAME, GITHUB_URL } from '../consts';
+import { getLocalizedPath, type Locale } from '../i18n/ui';
 
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'en' } = Astro.props;
 const year = new Date().getFullYear();
+const rssHref = getLocalizedPath(locale, 'rss');
 ---
 
 <footer class="site-footer">
@@ -9,7 +16,7 @@ const year = new Date().getFullYear();
     <span>&copy; {year} {AUTHOR_NAME}</span>
     <div class="footer-links">
       <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a href="/rss.xml">RSS</a>
+      <a href={rssHref}>RSS</a>
     </div>
   </div>
 </footer>

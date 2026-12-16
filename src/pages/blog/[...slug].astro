@@ -1,24 +1,42 @@
 ---
 import { render } from 'astro:content';
 import BlogPostLayout from '../../layouts/BlogPostLayout.astro';
-import { getPublishedPosts, type BlogPost } from '../../lib/posts';
+import { getPostSlug, getPublishedPosts, type BlogPost } from '../../lib/posts';
 
 export async function getStaticPaths() {
-  const posts = await getPublishedPosts();
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: { post },
-  }));
+  const enPosts = await getPublishedPosts('en');
+  const ptPosts = await getPublishedPosts('pt-br');
+  const ptSlugs = new Set(ptPosts.map((p) => getPostSlug(p)));
+
+  return enPosts.map((post) => {
+    const slug = getPostSlug(post);
+    const hasOriginalPtBr = ptSlugs.has(slug);
+    return {
+      params: { slug },
+      props: {
+        post,
+        hasOriginalPtBr,
+        alternateHref: hasOriginalPtBr ? `/pt-br/blog/${slug}/` : '/pt-br/blog/',
+      },
+    };
+  });
 }
 
 interface Props {
   post: BlogPost;
+  hasOriginalPtBr: boolean;
+  alternateHref: string;
 }
 
-const { post } = Astro.props;
+const { post, hasOriginalPtBr, alternateHref } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<BlogPostLayout post={post}>
+<BlogPostLayout
+  post={post}
+  locale="en"
+  hasOriginalPtBr={hasOriginalPtBr}
+  alternateHref={alternateHref}
+>
   <Content />
 </BlogPostLayout>
