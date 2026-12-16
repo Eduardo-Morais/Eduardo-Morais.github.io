@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { AUTHOR_NAME, GITHUB_URL } from '../consts';
+import { AUTHOR_NAME, GITHUB_URL, LINKEDIN_URL } from '../consts';
 import { ui } from '../i18n/ui';
 
 const locale = 'en';
@@ -39,10 +39,10 @@ const dict = ui[locale];
         </a>
       </li>
       <li>
-        RSS Feed (EN): <a href="/rss.xml">/rss.xml</a>
-      </li>
-      <li>
-        RSS Feed (PT-BR): <a href="/pt-br/rss.xml">/pt-br/rss.xml</a>
+        LinkedIn:{' '}
+        <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+          linkedin.com/in/eduardo-morais-5565a0212
+        </a>
       </li>
     </ul>
   </article>
