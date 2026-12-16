@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { AUTHOR_NAME, SITE_DESCRIPTION } from '../consts';
+import { getPublishedPosts } from '../lib/posts';
+
+const allPosts = await getPublishedPosts();
+const recentPosts = allPosts.slice(0, 10);
+---
+
+<BaseLayout description={SITE_DESCRIPTION}>
+  <section>
+    <h1 class="page-title">Olá, eu sou {AUTHOR_NAME}</h1>
+    <p class="page-lead">
+      Bem-vindo ao meu espaço na web. Aqui eu documento o que construo,
+      experimentos técnicos, infraestrutura e anotações de estudo.
+    </p>
+  </section>
+
+  <section>
+    <div class="section-header">
+      <h2 class="section-title">Posts recentes</h2>
+      {
+        allPosts.length > 0 && (
+          <a href="/blog" class="section-more">
+            Ver todos ({allPosts.length}) &rarr;
+          </a>
+        )
+      }
+    </div>
+    <PostList posts={recentPosts} />
+  </section>
+</BaseLayout>

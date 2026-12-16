@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import {
+  getAllTags,
+  getPublishedPosts,
+  slugifyTag,
+  type BlogPost,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tags = getAllTags(posts);
+
+  return tags.map((tag) => ({
+    params: { tag: tag.slug },
+    props: {
+      label: tag.label,
+      posts: posts.filter((post) =>
+        post.data.tags.some((t) => slugifyTag(t) === tag.slug),
+      ),
+    },
+  }));
+}
+
+interface Props {
+  label: string;
+  posts: BlogPost[];
+}
+
+const { label, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`#${label}`}
+  description={`Posts marcados com a tag ${label}.`}
+>
+  <h1 class="page-title">#{label}</h1>
+  <p class="page-lead">
+    {posts.length}{' '}
+    {posts.length === 1 ? 'post encontrado' : 'posts encontrados'}.
+  </p>
+
+  <PostList posts={posts} />
+
+  <footer class="article-footer">
+    <a href="/tags">&larr; Ver todas as tags</a>
+  </footer>
+</BaseLayout>

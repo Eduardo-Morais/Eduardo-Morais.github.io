@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { AUTHOR_NAME, GITHUB_URL } from '../consts';
+---
+
+<BaseLayout
+  title="Sobre"
+  description={`Sobre ${AUTHOR_NAME} e este blog técnico.`}
+>
+  <article class="prose">
+    <h1 class="page-title">Sobre mim</h1>
+    <p class="page-lead">
+      Um pouco sobre quem escreve por aqui e o propósito deste espaço.
+    </p>
+
+    <p>
+      Olá! Eu sou <strong>{AUTHOR_NAME}</strong>. Este blog nasceu como um
+      caderno público onde registro projetos que desenvolvo, problemas que
+      resolvo no dia a dia e anotações sobre ferramentas e conceitos que estou
+      estudando.
+    </p>
+
+    <h2>O que você vai encontrar aqui</h2>
+    <ul>
+      <li>Notas práticas sobre desenvolvimento, Linux e infraestrutura.</li>
+      <li>Bastidores de projetos pessoais e decisões técnicas.</li>
+      <li>Guias rápidos e referências para consultar no futuro.</li>
+    </ul>
+
+    <h2>Contato e links</h2>
+    <ul>
+      <li>
+        GitHub:{' '}
+        <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+          github.com/Eduardo-Morais
+        </a>
+      </li>
+      <li>
+        Feed RSS: <a href="/rss.xml">/rss.xml</a>
+      </li>
+    </ul>
+  </article>
+</BaseLayout>

@@ -1,0 +1,15 @@
+---
+import { AUTHOR_NAME, GITHUB_URL } from '../consts';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>&copy; {year} {AUTHOR_NAME}</span>
+    <div class="footer-links">
+      <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="/rss.xml">RSS</a>
+    </div>
+  </div>
+</footer>

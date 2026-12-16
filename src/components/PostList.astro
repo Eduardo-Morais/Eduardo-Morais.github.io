@@ -1,0 +1,46 @@
+---
+import {
+  formatDate,
+  formatISODate,
+  slugifyTag,
+  type BlogPost,
+} from '../lib/posts';
+
+interface Props {
+  posts: BlogPost[];
+}
+
+const { posts } = Astro.props;
+---
+
+{
+  posts.length === 0 ? (
+    <p class="page-lead">Nenhum post publicado ainda.</p>
+  ) : (
+    <ul class="post-list">
+      {posts.map((post) => (
+        <li class="post-item">
+          <time class="post-date" datetime={formatISODate(post.data.pubDate)}>
+            {formatDate(post.data.pubDate)}
+          </time>
+          <div class="post-item-body">
+            <a href={`/blog/${post.id}/`} class="post-item-title">
+              {post.data.title}
+            </a>
+            {post.data.draft && <span class="draft-badge">rascunho</span>}
+            <p class="post-item-desc">{post.data.description}</p>
+            {post.data.tags.length > 0 && (
+              <div class="tag-row">
+                {post.data.tags.map((tag) => (
+                  <a href={`/tags/${slugifyTag(tag)}/`} class="tag-pill">
+                    #{tag}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
